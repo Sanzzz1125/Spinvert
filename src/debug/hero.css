@@ -1,0 +1,30 @@
+/* README image, 1600x760, drawn with the app's real ring and core. */
+html, body, #root { overflow: visible; }
+.hero {
+  position: relative;
+  width: 1600px;
+  height: 760px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(620px 460px at 50% 46%, rgba(58, 120, 255, 0.34), transparent 70%),
+    radial-gradient(520px 420px at 13% 44%, rgba(255, 138, 31, 0.17), transparent 70%),
+    radial-gradient(520px 420px at 87% 44%, rgba(22, 184, 119, 0.13), transparent 70%),
+    linear-gradient(160deg, #1b1d26, #0d0e13 70%);
+}
+.step { position: absolute; top: 0; height: 100%; display: grid; justify-items: center; }
+.step.one { left: 0; width: 430px; }
+.step.two { left: 430px; width: 740px; }
+.step.three { left: 1170px; width: 430px; }
+.scene { position: absolute; top: 160px; left: 50%; width: 320px; height: 320px; margin-left: -160px; transform-origin: 50% 50%; }
+.one .scene, .three .scene { transform: scale(1.5); }
+.two .scene { transform: scale(1.78); }
+.scene .stage { width: 320px; height: 320px; }
+.hero .core { box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.caption { position: absolute; bottom: 46px; text-align: center; font-size: 34px; font-weight: 650; letter-spacing: -0.01em; }
+.caption small { display: block; margin-top: 7px; font-size: 21px; font-weight: 450; letter-spacing: 0; color: rgba(255, 255, 255, 0.66); }
+.arrow { position: absolute; top: 306px; width: 58px; height: 28px; stroke: rgba(255, 255, 255, 0.4); stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.file { position: absolute; width: 76px; height: 96px; border-radius: 10px 24px 10px 10px; background: linear-gradient(180deg, #fff, #e4e6ee); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }
+.file b { position: absolute; left: 0; right: 0; bottom: 13px; margin: 0 9px; padding: 4px 0; border-radius: 6px; text-align: center; font-size: 17px; color: #fff; background: var(--c); }
+.file i { position: absolute; left: 12px; height: 5px; border-radius: 3px; background: #c3c7d4; }
+.cursor { position: absolute; width: 40px; height: 48px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)); }

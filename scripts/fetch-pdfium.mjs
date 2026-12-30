@@ -57,12 +57,15 @@ const work = mkdtempSync(join(tmpdir(), "pdfium-"));
 try {
   const tgz = join(work, "pdfium.tgz");
   writeFileSync(tgz, archive);
-  execFileSync("tar", ["-xzf", tgz, "-C", work, libRel]);
+  // Relative name, run inside the folder: Git's tar on Windows takes the
+  // "C:" of a full path for a computer name.
+  const unpack = (file) => execFileSync("tar", ["-xzf", "pdfium.tgz", file], { cwd: work });
+  unpack(libRel);
   mkdirSync(outDir, { recursive: true });
   copyFileSync(join(work, libRel), outLib);
   for (const lic of ["LICENSE"]) {
     try {
-      execFileSync("tar", ["-xzf", tgz, "-C", work, lic]);
+      unpack(lic);
       copyFileSync(join(work, lic), join(outDir, "PDFIUM-LICENSE.txt"));
     } catch {
       /* licence file layout differs between releases */

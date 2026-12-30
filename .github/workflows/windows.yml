@@ -58,7 +58,8 @@ jobs:
           Start-Sleep 15
           if ($p.HasExited) { throw 'Spinvert closed right after starting' }
           $p.Kill()
+          Copy-Item $setup.FullName "$env:RUNNER_TEMP\Spinvert-Windows.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: Spinvert-Windows
-          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          path: ${{ runner.temp }}/Spinvert-Windows.exe

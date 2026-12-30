@@ -16,10 +16,7 @@ Photos, PDFs, Office files, data, video, audio, speech and AI tools, in one gest
 ![Size](https://img.shields.io/badge/installer-38%20MB-16b877)
 ![Offline](https://img.shields.io/badge/100%25-offline-8b5cf6)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/rings-dark.png" />
-  <img src="docs/rings-light.png" alt="The Spinvert ring: lobby, photo formats, video tools and the compress ring with live size estimates" />
-</picture>
+<img src="docs/hero.png" alt="Drag a file onto the circle, aim at a format in the ring, let go: the result is saved next to the original" />
 
 <!-- Demo GIF goes here: docs/demo.gif -->
 
@@ -56,13 +53,16 @@ Every slice shows the **estimated result size before you drop** (`4.2 MB → 610
 
 ## 🚀 Install
 
-Download the latest installer from **[Releases](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest)**:
-
-| Platform | File |
+| Your computer | Download |
 |---|---|
-| macOS (Apple silicon / Intel) | `Spinvert_x.y.z_aarch64.dmg` / `_x64.dmg` |
-| Windows | `Spinvert_x.y.z_x64-setup.exe` |
-| Linux | `.AppImage` · `.deb` · `.rpm` |
+| 🍎 **Mac** (2020 or newer, Apple chip) | **[Spinvert-Mac.dmg](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Mac.dmg)** |
+| 🍎 **Mac** (older, Intel chip) | **[Spinvert-Mac-Intel.dmg](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Mac-Intel.dmg)** |
+| 🪟 **Windows** | **[Spinvert-Windows.exe](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Windows.exe)** |
+| 🐧 **Linux** | **[Spinvert-Linux.AppImage](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Linux.AppImage)** · [.deb](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Linux.deb) · [.rpm](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Linux.rpm) |
+
+Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" is the first one, "Intel" the second.
+
+> **Windows, first launch.** If you see "Windows protected your PC", click **More info → Run anyway**. It appears because Spinvert isn't signed with a paid certificate.
 
 > **macOS, first launch.** Spinvert is open source and not notarised by Apple, so macOS blocks it the first time.
 > Open **System Settings → Privacy & Security** and click **Open Anyway**, or run once:

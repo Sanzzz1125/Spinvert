@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use super::pdf_word::{CellOut, Grid, Word, lines};
+use super::pdf_word::{CellOut, Grid, Word, is_bullet, lines};
 
 /// Narrowest gap between two text columns, in points.
 const MIN_GUTTER: f32 = 10.0;
@@ -267,6 +267,11 @@ fn gutters(free: &[(f32, f32)], left: f32, right: f32) -> Vec<(f32, f32)> {
 
 /// How many runs of words a line has, split at wide gaps.
 fn parts(line: &[Word]) -> usize {
+    // "•   Live music": the gap after a bullet is an indent, not a column.
+    let line = match line.split_first() {
+        Some((first, rest)) if !rest.is_empty() && is_bullet(&first.text) => rest,
+        _ => line,
+    };
     let mut n = 0;
     let mut x1 = f32::MIN;
     for w in line {
@@ -723,6 +728,17 @@ mod tests {
         assert_eq!(rest.len(), 1);
         let monday = g.cells.iter().find(|c| c.row == 1 && c.col == 0).unwrap();
         assert_eq!(monday.lines[0][0].text, "Monday");
+    }
+
+    #[test]
+    fn a_bullet_list_is_not_a_table() {
+        let mut words = Vec::new();
+        for r in 0..4 {
+            let y = 50.0 + r as f32 * 16.0;
+            words.push(w(50.0, y, "•"));
+            words.extend(prose(76.0, y, 4 + r));
+        }
+        assert!(text_tables(words).0.is_empty());
     }
 
     #[test]

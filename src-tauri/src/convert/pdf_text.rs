@@ -10,7 +10,8 @@ use anyhow::Result;
 use super::output::Output;
 use super::pdf_figures::Figure;
 use super::pdf_word::{
-    Align, Block, Word, avg_size, body_size, matrix, para_text, read_doc, title_rows,
+    Align, Block, Word, avg_size, body_size, gap_between, join_words, matrix, para_text, read_doc,
+    title_rows,
 };
 
 pub fn to_text(input: &Path, format: &str, out: &Output) -> Result<()> {
@@ -102,8 +103,8 @@ fn md_inline(words: &[&Word]) -> String {
         if let Some(url) = &w.link {
             text = format!("[{text}]({url})");
         }
-        if !out.is_empty() {
-            out.push(' ');
+        if i > 0 {
+            out.push_str(gap_between(words[i - 1], words[i]));
         }
         out.push_str(&text);
         i = j;
@@ -180,25 +181,21 @@ fn html_words(words: &[&Word], strong: bool) -> String {
         while j < words.len() && &words[j].link == link {
             j += 1;
         }
-        let inner = words[i..j]
-            .iter()
-            .map(|w| {
-                let mut t = esc(&w.text);
-                if w.color != "000000" && link.is_none() {
-                    t = format!("<span style=\"color:#{}\">{t}</span>", w.color);
-                }
-                if w.italic {
-                    t = format!("<em>{t}</em>");
-                }
-                if w.bold && strong {
-                    t = format!("<strong>{t}</strong>");
-                }
-                t
-            })
-            .collect::<Vec<_>>()
-            .join(" ");
-        if !out.is_empty() {
-            out.push(' ');
+        let inner = join_words(&words[i..j], |w| {
+            let mut t = esc(&w.text);
+            if w.color != "000000" && link.is_none() {
+                t = format!("<span style=\"color:#{}\">{t}</span>", w.color);
+            }
+            if w.italic {
+                t = format!("<em>{t}</em>");
+            }
+            if w.bold && strong {
+                t = format!("<strong>{t}</strong>");
+            }
+            t
+        });
+        if i > 0 {
+            out.push_str(gap_between(words[i - 1], words[i]));
         }
         match link {
             Some(url) => out.push_str(&format!("<a href=\"{}\">{inner}</a>", esc(url))),

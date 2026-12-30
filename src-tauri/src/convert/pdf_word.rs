@@ -794,7 +794,9 @@ fn paragraphs(words: &[Word], c0: f32, c1: f32, col_left: Option<f32>) -> Vec<Pa
                 && (line[0].x0 - prev[0].x0).abs() < 4.0;
             let bullet = is_bullet(&line[0].text);
             let indented = line[0].x0 > prev[0].x0 + 8.0 && para.len() > 1;
-            if gap > ls * 0.8 || !same_style || short_end || bullet || indented {
+            // Text left of a list's bullets is a new paragraph after the list.
+            let after_list = is_bullet(&para[0][0].text) && line[0].x0 < para[0][0].x0 - 4.0;
+            if gap > ls * 0.8 || !same_style || short_end || bullet || indented || after_list {
                 flush(&mut para, &mut out);
             }
         }
@@ -867,7 +869,7 @@ fn space_out(seq: &mut [(f32, Block)], mut carry: Option<f32>) {
     }
 }
 
-fn is_bullet(t: &str) -> bool {
+pub(super) fn is_bullet(t: &str) -> bool {
     matches!(t, "•" | "◦" | "▪" | "■" | "–" | "-" | "*" | "●" | "○")
         || (t.len() <= 4
             && t.ends_with(['.', ')'])
@@ -902,11 +904,30 @@ pub(super) fn lines(mut words: Vec<Word>) -> Vec<Vec<Word>> {
     out
 }
 
+/// What stands between two words: a space, or nothing when only the style
+/// changes in the middle of a word ("**4 April**." keeps its full stop close).
+pub(super) fn gap_between(a: &Word, b: &Word) -> &'static str {
+    let restyled =
+        a.bold != b.bold || a.italic != b.italic || a.color != b.color || a.link != b.link;
+    let touching =
+        (a.cy() - b.cy()).abs() < a.size * 0.4 && (-a.size..a.size * 0.1).contains(&(b.x0 - a.x1));
+    if restyled && touching { "" } else { " " }
+}
+
+/// Joins words' texts with the gaps they have on the page.
+pub(super) fn join_words(words: &[&Word], text: impl Fn(&Word) -> String) -> String {
+    let mut out = String::new();
+    for (i, w) in words.iter().enumerate() {
+        if i > 0 {
+            out.push_str(gap_between(words[i - 1], w));
+        }
+        out.push_str(&text(w));
+    }
+    out
+}
+
 pub(super) fn line_text(line: &[Word]) -> String {
-    line.iter()
-        .map(|w| w.text.as_str())
-        .collect::<Vec<_>>()
-        .join(" ")
+    join_words(&line.iter().collect::<Vec<_>>(), |w| w.text.clone())
 }
 
 pub(super) fn para_text(lines: &[Vec<Word>]) -> String {
@@ -1049,12 +1070,12 @@ fn add_runs(mut p: Paragraph, words: &[&Word], body: f32) -> Paragraph {
                 Hyperlink::new(url, HyperlinkType::External)
                     .add_run(style(Run::new().add_text(text)).underline("single")),
             );
-            if j < words.len() {
+            if j < words.len() && gap_between(words[j - 1], words[j]) == " " {
                 p = p.add_run(style(Run::new().add_text(" ")));
             }
         } else {
             if j < words.len() {
-                text.push(' ');
+                text.push_str(gap_between(words[j - 1], words[j]));
             }
             p = p.add_run(style(Run::new().add_text(text)));
         }
@@ -1370,7 +1391,13 @@ fn write_docx(doc: &Doc, out: &Output) -> Result<()> {
                     );
                     col_break = false;
                 }
-                docx = docx.add_table(table(g, body, col_width * TW));
+                let mut t = table(g, body, col_width * TW);
+                // Where it stood on the page, in line with the text around it.
+                let left = g.xs[0] - margin;
+                if col_width == usable && left > 4.0 {
+                    t = t.indent((left * TW) as i32);
+                }
+                docx = docx.add_table(t);
             }
         }
     }
@@ -1603,6 +1630,35 @@ mod tests {
             (ps[1].first - ps[1].left - 20.0).abs() < 0.1,
             "first-line indent"
         );
+    }
+
+    #[test]
+    fn text_after_a_list_is_its_own_paragraph() {
+        let row = |x: f32, y: f32, t: &[&str]| -> Vec<Word> {
+            t.iter()
+                .enumerate()
+                .map(|(i, t)| word(x + i as f32 * 23.0, y, t))
+                .collect()
+        };
+        let mut ws = row(110.0, 50.0, &["•", "first"]);
+        ws.extend(row(110.0, 62.0, &["•", "second", "item"]));
+        ws.extend(row(133.0, 74.0, &["wraps"]));
+        ws.extend(row(90.0, 86.0, &["Then", "plain", "text"]));
+        let ps = paragraphs(&ws, 90.0, 530.0, None);
+        let texts: Vec<String> = ps.iter().map(|p| para_text(&p.lines)).collect();
+        assert_eq!(texts, ["• first", "• second item wraps", "Then plain text"]);
+    }
+
+    #[test]
+    fn punctuation_after_bold_stays_close() {
+        let mut bold = word(10.0, 10.0, "April");
+        bold.bold = true;
+        let mut dot = word(30.0, 10.0, ".");
+        let next = word(55.0, 10.0, "The");
+        assert_eq!(line_text(&[bold.clone(), dot.clone(), next]), "April. The");
+        // Two separately recognised words that touch are still two words.
+        dot.bold = true;
+        assert_eq!(line_text(&[bold, dot]), "April .");
     }
 
     #[test]

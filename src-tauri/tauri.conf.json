@@ -106,7 +106,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERBQTk3NzEyNjVDRDYwQTUKUldTbFlNMWxFbmVwMmtTN0FrZUkwcXBCUEdWNHhnRUNNSG53TnM0MEZDYy9zMWFqbWlUV2l0MEUK",
       "endpoints": [
-        "https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/latest.json"
+        "https://github.com/Sanzzz1125/Spinvert/releases/latest/download/latest.json"
       ]
     }
   }

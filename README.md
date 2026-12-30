@@ -55,10 +55,10 @@ Every slice shows the **estimated result size before you drop** (`4.2 MB → 610
 
 | Your computer | Download |
 |---|---|
-| 🍎 **Mac** (2020 or newer, Apple chip) | **[Spinvert-Mac.dmg](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Mac.dmg)** |
-| 🍎 **Mac** (older, Intel chip) | **[Spinvert-Mac-Intel.dmg](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Mac-Intel.dmg)** |
-| 🪟 **Windows** | **[Spinvert-Windows.exe](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Windows.exe)** |
-| 🐧 **Linux** | **[Spinvert-Linux.AppImage](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Linux.AppImage)** · [.deb](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Linux.deb) · [.rpm](https://github.com/Sanzzz1125/Spinvert-dev/releases/latest/download/Spinvert-Linux.rpm) |
+| 🍎 **Mac** (2020 or newer, Apple chip) | **[Spinvert-Mac.dmg](https://github.com/Sanzzz1125/Spinvert/releases/latest/download/Spinvert-Mac.dmg)** |
+| 🍎 **Mac** (older, Intel chip) | **[Spinvert-Mac-Intel.dmg](https://github.com/Sanzzz1125/Spinvert/releases/latest/download/Spinvert-Mac-Intel.dmg)** |
+| 🪟 **Windows** | **[Spinvert-Windows.exe](https://github.com/Sanzzz1125/Spinvert/releases/latest/download/Spinvert-Windows.exe)** |
+| 🐧 **Linux** | **[Spinvert-Linux.AppImage](https://github.com/Sanzzz1125/Spinvert/releases/latest/download/Spinvert-Linux.AppImage)** · [.deb](https://github.com/Sanzzz1125/Spinvert/releases/latest/download/Spinvert-Linux.deb) · [.rpm](https://github.com/Sanzzz1125/Spinvert/releases/latest/download/Spinvert-Linux.rpm) |
 
 Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" is the first one, "Intel" the second.
 
@@ -121,8 +121,8 @@ flowchart LR
 Requires **Node 20+**, **Rust 1.85+**, **CMake**, and on macOS the Xcode Command Line Tools.
 
 ```sh
-git clone https://github.com/Sanzzz1125/Spinvert-dev.git
-cd Spinvert-dev
+git clone https://github.com/Sanzzz1125/Spinvert.git
+cd Spinvert
 npm install
 npm run tauri dev      # run it
 npm run release        # installers in src-tauri/target/release/bundle

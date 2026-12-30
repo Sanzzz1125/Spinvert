@@ -7,10 +7,10 @@ cask "spinvert" do
   sha256 arm:   "REPLACE_WITH_ARM64_DMG_SHA256",
          intel: "REPLACE_WITH_X64_DMG_SHA256"
 
-  url "https://github.com/Sanzzz1125/Spinvert-dev/releases/download/v#{version}/Spinvert-Mac#{arch}.dmg"
+  url "https://github.com/Sanzzz1125/Spinvert/releases/download/v#{version}/Spinvert-Mac#{arch}.dmg"
   name "Spinvert"
   desc "Offline file converter that lives on your desktop as a glass circle"
-  homepage "https://github.com/Sanzzz1125/Spinvert-dev"
+  homepage "https://github.com/Sanzzz1125/Spinvert"
 
   depends_on macos: ">= :big_sur"
   app "Spinvert.app"

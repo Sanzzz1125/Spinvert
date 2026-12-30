@@ -1,0 +1,64 @@
+# Builds the Windows installer, installs it, checks that the installed app
+# finds its engines, and keeps the installer as a download for real testing.
+name: windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  office:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: node scripts/fetch-pdfium.mjs && node scripts/fetch-ffmpeg.mjs
+        shell: bash
+      - run: npm run build
+      - name: Install LibreOffice
+        run: choco install libreoffice-fresh -y --no-progress
+      - name: Office, PDF, photo and folder tests
+        working-directory: src-tauri
+        run: cargo test --lib -- corpus office docs folder merge wic
+      - name: Every video and audio format
+        working-directory: src-tauri
+        run: cargo test --lib -- --ignored encodes_a_generated_clip
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - name: Build the installer
+        run: npx tauri build --bundles nsis
+      - name: Install it and check its engines
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Spinvert\spinvert.exe"
+          $report = "$env:RUNNER_TEMP\self-test.txt"
+          $p = Start-Process $app.FullName -ArgumentList '--self-test', "`"$report`"" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'the installed app hung' }
+          Get-Content $report
+          if ($p.ExitCode -ne 0) { throw 'an engine is missing from the installed app' }
+          # A normal start must stay up.
+          $p = Start-Process $app.FullName -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw 'Spinvert closed right after starting' }
+          $p.Kill()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spinvert-Windows
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe

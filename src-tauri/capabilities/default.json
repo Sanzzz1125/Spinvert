@@ -1,0 +1,25 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main glass circle window.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "opener:allow-reveal-item-in-dir",
+    "allow-native-glass",
+    "allow-set-ring-open",
+    "allow-convert-batch",
+    "allow-compress-estimate",
+    "allow-inspect-drop",
+    "allow-option-key-down",
+    "allow-missing-models",
+    "allow-download-models",
+    "allow-workshop-get",
+    "allow-open-workshop",
+    "allow-show-toast",
+    "allow-paste-clipboard"
+  ]
+}
